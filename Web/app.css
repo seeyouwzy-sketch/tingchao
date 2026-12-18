@@ -1,0 +1,234 @@
+:root {
+  font: 400 clamp(13px, min(1.15vw, 1.9vh), 23px)/1.55 -apple-system, "PingFang SC", sans-serif;
+  color: #fffaf5; background: #081637; color-scheme: dark;
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+}
+html, body, #scene { margin: 0; overflow: hidden; width: 100%; height: 100% }
+* { box-sizing: border-box }
+#scene {
+  position: relative; isolation: isolate; opacity: 0; transition: opacity .84s ease;
+  --focus: 60vh; --above: 50vh; --below: 17vh;
+  --phase: 1.55s cubic-bezier(.32,0,.12,1);
+  /* Start the next text while the outgoing line is still easy to see. */
+  --text-in: opacity .66s ease-out .14s;
+  --text-out: opacity .56s ease-in;
+  --disk: min(20vw, 31vh); --moon-x: 23vw; --moon-y: 41vh;
+  --size: clamp(17px, min(2.1vw,3.5vh), 60px);
+}
+#scene[data-ready] { opacity: 1 }
+#scene[data-view="free"] {
+  --moon-scale: .60; --moon-x: 50vw; --moon-y: 25vh;
+}
+.coast, .shade, #water, .sky, #reader {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.coast {
+  /* Keep the headland on narrow displays and leave a single moon in view. */
+  background: linear-gradient(#030c2c87, #0a164722 45%, #28215030 56%, #04133180 77%, #04142dc9),
+    url(Coast.png) 24% 59% / max(121vw, 160vh) auto no-repeat;
+}
+.shade {
+  will-change: opacity;
+  background: linear-gradient(180deg,#08123633 23%,#19193877 63%,#050f290d);
+  transition: opacity var(--phase);
+}
+[data-view=free] .shade { opacity: 0 }
+#water { will-change: transform }
+.sky { z-index: 1 }
+.moon {
+  /* Keep the lunar texture and shadows at one resolution throughout the move. */
+  position: absolute; left: 0; top: 0; width: var(--disk); aspect-ratio: 1; border-radius: 50%;
+  transform: translate3d(calc(var(--moon-x) - 50%),calc(var(--moon-y) - 50%),0) scale(var(--moon-scale, 1));
+  transition: transform var(--phase);
+}
+.moon::before {
+  content: ""; position: absolute; inset: -110%; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff7de91 0%,#ffebd263 28%,#ffd6bf39 41%,#ffcaca18 57%,#9ec0ff0a 73%,transparent);
+  animation: tide 9s ease-in-out infinite alternate;
+}
+@keyframes tide { from { transform: scale(.91); opacity: .84 } to { transform: scale(1.08); opacity: 1 } }
+.surface {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: url(Luna.png) center / 100% 100% no-repeat;
+  box-shadow: inset -1px 1px 3px #fff4ddcf, inset 1px -1px 2px #ebf6ffd9,
+    0 0 1px #fff6dbaa, 2px -2px 1.5em #ffe3bb40, 0 0 5em #dae0ff20;
+}
+.orbit { position: absolute; border-radius: 50%; border: 1px solid #fbe8d448 }
+.orbit::after { content: ""; position: absolute; inset: -4.2%; border-radius: 50%; border: 1px solid #f5dac51d }
+.near { inset: -11%; animation: spin 64s linear infinite; transform: rotate(57deg) }
+.far { inset: -26%; border-color: #e9e3ff29; animation: spin 111s linear infinite reverse; transform: rotate(234deg) }
+.far::after { inset: 3%; border-color: #e9e3ff0d }
+.orbit i {
+  position: absolute; left: 50%; top: 0; width: .32em; height: .32em;
+  transform: translate(-50%,-50%); background: #fff6d6;
+  box-shadow: 0 0 .4em #ffdfad, 0 0 1.2em .32em #ffcea680; border-radius: 50%;
+}
+.far i { width: .21em; height: .21em; background: #def3ff; box-shadow: 0 0 .44em .15em #b2e4ffad }
+@keyframes spin { to { rotate: 360deg } }
+#reader {
+  will-change: opacity;
+  z-index: 2; overflow-y: auto; overflow-x: hidden; overscroll-behavior: none;
+  pointer-events: auto; scrollbar-width: none; overflow-anchor: none;
+  transition: var(--text-in);
+}
+#reader::-webkit-scrollbar { display: none }
+#rail {
+  display: flex; flex-direction: column; align-items: stretch; gap: 1.08em;
+  font-size: var(--size); width: 49%; margin-left: 44.5%;
+  font-size: round(nearest, var(--size), 1px);
+}
+.verse {
+  opacity: 0;
+  flex: none; font-weight: 440; letter-spacing: .0625em; line-height: 1.65;
+  letter-spacing: round(nearest,.0625em,1px);
+  line-height: round(nearest,1.65em,1px);
+  color: #f6f7ff; overflow-wrap: anywhere; text-wrap: balance; line-break: strict;
+  text-shadow: 0 .04em .18em #020a21db, 0 .06em .54em #04153192;
+}
+.phrase { font-style: inherit; white-space: nowrap }
+.verse.fresh span { display: block; animation: arrive .92s ease-out }
+@keyframes arrive {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+[data-view=free] #reader { opacity: 0; transition: var(--text-out) }
+#caption {
+  will-change: opacity;
+  position: absolute; left: 10%; right: 10%; top: 73%; transform: translateY(-50%);
+  opacity: 0; text-align: center; transition: var(--text-out); pointer-events: none;
+  font-size: clamp(18px, min(2.25vw, 3.7vh), 65px); font-weight: 440;
+  letter-spacing: .06em; line-height: 1.65; text-shadow: 0 2px 7px #000916ad,0 .12em 1.2em #02081c;
+}
+#caption span {
+  position: absolute; display: block; top: 0; width: 100%; text-wrap: balance;
+  overflow-wrap: anywhere; line-break: strict; transform: translateY(-50%);
+  animation: reveal .96s ease-out both;
+}
+#caption .outgoing { animation: retreat .52s ease-in both }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(calc(-50% + .27em)); filter: blur(.19em) }
+  to { opacity: 1; transform: translateY(-50%); filter: blur(0) }
+}
+@keyframes retreat {
+  to { opacity: 0; transform: translateY(calc(-50% - .26em)); filter: blur(.12em) }
+}
+[data-view=free] #caption { opacity: 1; transition: var(--text-in) }
+
+#state {
+  position: absolute; display: flex; gap: .8em; justify-content: center; align-items: center;
+  left: var(--moon-x); top: calc(var(--moon-y) + var(--disk) * .81 + 3vh);
+  transform: translate(-50%,-50%); pointer-events: none;
+  font-size: .92em; line-height: 1.5; font-weight: 430; letter-spacing: .17em;
+  color: #f6f7ffcb; text-shadow: 0 1px 6px #030b2359;
+}
+[data-view=free] #state { top: 84% }
+[data-empty=true][data-view=free] #state { top: 73%; font-size: 1.1em; color:#fff9ec }
+#state i { width: .38em; height: .38em; border-radius: 50%; background: #ffdfb4; box-shadow: 0 0 .8em #ffd79d; animation: pulse 3.8s ease-in-out infinite }
+@keyframes pulse { 50% { opacity: .48; box-shadow: 0 0 1.3em .13em #ffe6bd80 } }
+[data-done=true] #state i { background: #b1ecdd; box-shadow: 0 0 .72em #9ff5ea99; animation: none }
+#state:has(span:empty) { visibility: hidden }
+button {
+  z-index: 3; position: absolute; display: flex; justify-content: center; align-items: center;
+  padding: 0; background: none; border: none; font: inherit; cursor: pointer;
+  color: #f1f4ffaf; transition: opacity .35s, background .3s, color .3s;
+}
+button[hidden] { display: none }
+button:hover, button:focus-visible { color: #fff }
+button:focus-visible { outline: 1px solid #fef0db; outline-offset: 3px }
+svg { stroke: currentColor; stroke-width: 1.55; fill: none; width: 1.46em; height: 1.46em; stroke-linecap: round; stroke-linejoin: round }
+#exit, #latest { width: 2.85em; height: 2.85em; border-radius: 50% }
+#exit { top: max(36px, 3.2vh); right: 2.4vw }
+#exit:hover, #latest:hover { background: #e3edff15 }
+#latest { left: 69%; top: 79%; transform: translate(-50%, -50%); background: #0c173848; color: #f5f8ffdd }
+#mode { bottom: 3.4vh; left: 50%; transform: translateX(-50%); padding: .75em 1.2em; letter-spacing: .18em; text-indent: .18em }
+[data-quiet=true] { cursor: none }
+[data-quiet=true] button:not(:focus-visible) { opacity: 0; pointer-events: none; transition: opacity .84s }
+#notice { position: absolute; inset: auto 5% 12%; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none }
+#notice.active { opacity: 1 }
+@media (max-aspect-ratio:1/1) {
+  #scene {
+    --focus: 65vh; --above: 27vh; --below: 13vh; --size: clamp(18px, min(3.125vw,2.55vh), 65px);
+    --moon-x: 50vw; --moon-y: 19.8vh; --disk: min(26vw,17.8vh);
+  }
+  #scene[data-view=free] { --moon-y: 25.5vh; --moon-scale: .56 }
+  :root { font-size: clamp(14px, 1.72vw, 35px) }
+  .coast { background-position: 30% 59% }
+  .shade { background: linear-gradient(#0c19451a 19%,#0e1c4863 37%,#11153699 55%,#05133161 77%,#03132a18 91%) }
+  #rail { width: 82%; margin-inline: auto; text-align: center }
+  #caption { font-size: clamp(20px, 3.68vw, 69px); inset-inline: 8%; top: 72.5% }
+  #state { top: calc(var(--moon-y) + var(--disk)*.82 + 2.4vh) }
+  [data-view=free] #state { top: 81.5% }
+  #latest { left: 50%; top: 80% }
+  #exit { right: 4.1vw }
+  #mode { bottom: 4.6vh }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+/* A quieter seascape on screens without the conversation. */
+#scene.horizon[data-view=free] {
+  --disk: min(15vw, 13vh);
+  --moon-y: 29vh; --moon-scale: 1;
+}
+#scene.horizon[data-ready] { opacity: .78 }
+.horizon .sky { opacity: .85 }
+.horizon #water { opacity: .82 }
+
+/* A single, sustained change of light across both displays, with no flashing. */
+.coast::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(ellipse 46% 21% at 50% 51%, #ffedafda 0%, #ffd39a6b 39%, transparent 81%),
+    radial-gradient(ellipse 24% 50% at 50% 59%, #ffb97669 1%, #ffc6a42b 27%, transparent 65%),
+    linear-gradient(#63478060 0%, #dd758ac2 32%, #ff9b71f2 51%, #fcb480bd 57%,
+      #df755972 62%, #76283439 70%, #25143354 80%, #130f22a9);
+  transition: opacity 1.6s cubic-bezier(.25,.1,.26,1);
+}
+.surface::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; opacity: 0;
+  background: linear-gradient(#fffef3 5%, #ffedae 84%, #ffdb94);
+  box-shadow: 0 0 2vmin 1vmin #ffecad80, 0 0 8vmin 4vmin #ffc58185, 0 0 25vmin 11vmin #ff99575e;
+  transition: opacity 1.3s ease;
+}
+.orbit { transition: opacity .65s }
+#scene[data-complete=true] .coast::after,
+#scene[data-complete=true] .surface::after,
+#scene.horizon[data-ready][data-complete=true],
+#scene.horizon[data-complete=true] .sky { opacity: 1 }
+#scene[data-complete=true] .orbit { opacity: 0 }
+#scene[data-complete=true][data-view=free] {
+  --moon-y: 43vh; --moon-scale: .60; --moon-x: 50vw;
+}
+#scene[data-complete=true] #reader,
+#scene[data-complete=true] #caption { opacity: 0; transition: opacity .38s; pointer-events: none }
+#scene[data-complete=true] #state,
+#scene[data-complete=true] button { display: none }
+#finish {
+  position: absolute; top: 76%; left: 0; width: 100%; z-index: 2;
+  transform: translateY(-50%); pointer-events: none; text-align: center;
+  opacity: 0; visibility: hidden; color: #fff9ea;
+  text-shadow: 0 .11em 1.3em #240e1fa3;
+}
+#finish strong {
+  display: block; font-size: clamp(40px,min(6.1vw,8.5vh),142px);
+  font-weight: 520; letter-spacing: .18em; text-indent: .18em; line-height: 1.45;
+}
+#finish span {
+  display: block; margin-top: .87em; font-size: clamp(15px,min(2.08vw,2.32vh),38px);
+  color: #fff1dfdf; font-weight: 400; letter-spacing: .15em; text-indent: .15em;
+}
+[data-complete=true] #finish {
+  visibility: visible; opacity: 1; transition: opacity .92s ease .4s;
+}
+
+/* Keep the original CSS seascape as a fallback when a GPU context is unavailable. */
+#scene:not([data-ocean]) #water { visibility:hidden }
+[data-ocean] .coast, [data-ocean] .sky, [data-ocean] .shade { display:none }
+#scene.horizon[data-ocean][data-ready] { opacity:1 }
+.horizon[data-ocean] #water {opacity:1}
+#scene[data-view=free][data-rest=true] #caption { opacity:.55; transition:opacity 4.2s ease }
+#scene[data-complete=true][data-view=free] #caption { opacity:0; transition:opacity .46s }
+#scene[data-view=free] #state {opacity:.75}
+
+#scene[data-atlas=loading]:not([data-ocean]) {opacity:0}

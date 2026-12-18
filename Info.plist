@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>听潮</string>
+<key>CFBundleDisplayName</key><string>听潮</string>
+<key>CFBundleIdentifier</key><string>local.tide.codexplayer</string>
+<key>CFBundleVersion</key><string>19</string>
+<key>CFBundleShortVersionString</key><string>0.9.10</string>
+<key>NSAudioCaptureUsageDescription</key>
+<string>让海浪跟随其他播放器里的音乐。听潮仅在沉浸时分析播放器的音频频谱和节拍，不保存、不上传音频。拒绝后仍可静音看海。</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleExecutable</key><string>Tide</string>
+<key>CFBundleIconFile</key><string>Tide.icns</string>
+<key>LSUIElement</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

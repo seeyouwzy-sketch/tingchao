@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file: data:;script-src 'self' file:;style-src 'self' file:;connect-src 'none';form-action 'none';base-uri 'none'">
+<title>听潮</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="scene" class="horizon" data-view="free" data-quiet="true" aria-hidden="true">
+  <div class="coast"></div>
+  <canvas id="water"></canvas>
+  <div class="sky">
+    <div class="moon">
+      <div class="orbit near"><i></i></div>
+      <div class="surface"></div>
+    </div>
+  </div>
+</main>
+<script src="motion.js"></script>
+<script src="galaxy.js"></script>
+<script src="ocean.js"></script>
+<script src="sea.js"></script>
+</body>
+</html>

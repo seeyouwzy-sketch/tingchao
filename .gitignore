@@ -1,0 +1,17 @@
+.DS_Store
+/build/
+/bundles/
+/downloads/
+/.venv*/
+*.app/
+*.dSYM/
+*.dmg
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+*.jsonl
+*.sqlite*
+__pycache__/
+node_modules/
