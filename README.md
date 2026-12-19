@@ -4,7 +4,7 @@
 
 听潮是一款给 Mac 版 Codex 用的菜单栏应用。等一次编译、一次测试，或一段迟迟没有新消息的任务时，按下 **⌃ ⌥ ↩**，当前对话的回复就会在海面上逐句浮现。安静下来，最后一句慢慢淡下来。任务完成，天色转亮，动一下鼠标就回到 Codex。
 
-[官网与演示](https://tingchao.space.mcode.cn/) · [备用官网](https://tingchao.ruby-spice-5955.chatgpt.site/) · [使用指南](docs/guide.md) · [开发与打包](docs/development.md) · [反馈问题](https://github.com/seeyouwzy-sketch/tingchao/issues)
+[English](README.en.md) · [官网与演示](https://tingchao.space.mcode.cn/) · [备用官网](https://tingchao.ruby-spice-5955.chatgpt.site/) · [使用指南](docs/guide.md) · [开发与打包](docs/development.md) · [反馈问题](https://github.com/seeyouwzy-sketch/tingchao/issues)
 
 ![星月主题的逐行阅读模式，演示如何把订单列表的 51 次 SQL 查询减少到 2 次](docs/images/reading.png)
 

@@ -8,14 +8,16 @@
 <meta name="theme-color" content="#0c1b32">
 <meta property="og:title" content="听潮 · 等待时，去看海。">
 <meta property="og:description" content="为 Mac 上的 Codex 带来一片会呼吸的海。">
-<meta property="og:image" content="https://tingchao.ruby-spice-5955.chatgpt.site/scene/moon-wide.jpg">
+<link rel="canonical" href="https://tingchao.space.mcode.cn/">
+<meta property="og:url" content="https://tingchao.space.mcode.cn/">
+<meta property="og:image" content="https://tingchao.space.mcode.cn/scene/moon-wide.jpg">
 <link rel="icon" href="tide.svg" type="image/svg+xml">
 <link rel="preload" as="font" href="scene/tide.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="scene/reader.css?v=4">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script defer src="scene/coast.js?v=5"></script>
 <script defer src="scene/reader.js?v=3"></script>
-<script defer src="tide.js?v=7"></script>
+<script defer src="tide.js?v=8"></script>
 </head>
 <body data-page="home" data-theme="moon">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -44,6 +46,7 @@
   <div class="actions">
    <a class="primary" id="mac" href="#get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="apple" aria-hidden="true"><path d="M17.1 1.25c.08 1.24-.42 2.53-1.2 3.43-.8.95-2.07 1.64-3.27 1.55-.17-1.24.42-2.51 1.14-3.32.81-.94 2.22-1.6 3.33-1.66ZM20.68 8.56c-.14.1-2.71 1.55-2.68 4.62.03 3.6 3.16 4.79 3.2 4.81-.03.08-.51 1.73-1.64 3.25-.94 1.31-1.92 2.6-3.46 2.63-1.5.04-1.99-.85-3.7-.85-1.74 0-2.28.83-3.67.88-1.48.05-2.59-1.41-3.55-2.72C3.24 18.5 1.73 13.67 3.7 10.3 4.67 8.61 6.42 7.52 8.3 7.48c1.45-.04 2.82.95 3.74.95.9 0 2.6-1.17 4.37-1.03.74.03 2.8.27 4.27 1.16Z" transform="translate(0 -1)"/></svg>下载 Mac 版</a>
    <button id="demo"><span><svg aria-hidden="true"><use href="#play"/></svg></span>观看演示</button>
+   <button id="copySite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H6a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1"/></svg>复制官网地址</button>
   </div>
   <small>macOS 14+ <b>·</b> <button data-open="first" aria-label="1.0.0 未公证，查看首次打开说明">1.0.0 未公证 ↗</button> <b>·</b> <button data-open="get">版本与校验</button></small>
  </main>
@@ -72,6 +75,10 @@
 <dialog id="info" aria-labelledby="panelTitle">
  <div class="panel">
   <div class="row"><h2 id="panelTitle"></h2><button class="icon" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <section data-pane="address" data-title="在 Mac 上打开听潮官网" hidden>
+   <p>长按复制下方网址，稍后在 Mac 的浏览器中打开，即可下载听潮。</p>
+   <input id="siteAddress" aria-label="听潮官网地址" readonly>
+  </section>
   <section data-pane="support" data-title="请作者喝杯咖啡" hidden>
    <p>谢谢你的支持。欢迎进群反馈问题。</p>
    <div class="support-codes">

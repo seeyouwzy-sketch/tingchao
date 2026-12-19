@@ -36,6 +36,28 @@ async function macEdition(data) {
   return null
 }
 const mac=$('#mac')
+// A portrait monitor is still a Mac. iPadOS can use a desktop Safari UA.
+const handheld=navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+if(handheld){
+  mac.hidden=true
+  demo.classList.add('primary')
+  const copySite=$('#copySite')
+  copySite.hidden=false
+  copySite.onclick=async()=>{
+    const url=$('link[rel=canonical]').href
+    try{
+      await navigator.clipboard.writeText(url)
+      notice('已复制官网地址，可在 Mac 上粘贴打开')
+    }catch{
+      const address=$('#siteAddress')
+      address.value=url
+      showPane('address')
+      address.focus()
+      address.select()
+    }
+  }
+}
 mac.onclick=e=>{
   if(mac.hasAttribute('download')){
     notice('若下载未开始，可在「版本与校验」中手动选择。')
@@ -44,7 +66,7 @@ mac.onclick=e=>{
   e.preventDefault()
   showPane('get')
 }
-macEdition(navigator.userAgentData).then(cpu=>{
+if(!handheld)macEdition(navigator.userAgentData).then(cpu=>{
   if(!cpu)return
   const link=$('[data-cpu='+cpu+']')
   mac.href=link.href

@@ -69,3 +69,59 @@ test('intro text and fit link stay centered in portrait', async t => {
     }
   }
 })
+
+test('phones can preview and copy a clean link, including when clipboard access is denied', async t => {
+  const browser = await chromium.launch({ channel: process.env.TIDE_BROWSER || undefined })
+  t.after(() => browser.close())
+  for (const [width, height, device] of [[320, 568, 'iPhone'], [390, 844, 'Android'], [844, 390, 'iPhone'], [820, 1180, 'MacIntel']]) {
+    const page = await browser.newPage({ viewport: {width, height}, hasTouch: true, userAgent: 'Mozilla/5.0 (' + device + ')' })
+    page.setDefaultTimeout(5000)
+    await page.addInitScript(platform => {
+      Object.defineProperty(navigator, 'platform', {value: platform})
+      Object.defineProperty(navigator, 'maxTouchPoints', {value: 5})
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async value => {
+        if (window.denied) throw new Error('denied')
+        window.copied = value
+      }}})
+    }, device)
+    await page.goto(url + '?from=test#preview')
+    assert.equal(await page.isVisible('#mac'), false)
+    assert.equal(await page.isVisible('#demo.primary'), true)
+    const box = await page.locator('#copySite').boundingBox()
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height)
+    await page.click('#copySite')
+    const expected = 'https://tingchao.space.mcode.cn/'
+    assert.equal(await page.evaluate(() => window.copied), expected)
+    await page.evaluate(() => { window.denied = true })
+    await page.click('#copySite')
+    assert.equal(await page.isVisible('#info[open] #siteAddress'), true)
+    assert.equal(await page.inputValue('#siteAddress'), expected)
+    await page.click('#dismiss')
+    await page.click('#demo')
+    await page.waitForSelector('body[data-page=demo] #pauseDemo')
+    await page.close()
+  }
+})
+
+test('Mac download keeps both chip choices when architecture is unknown', async t => {
+  const browser = await chromium.launch({ channel: process.env.TIDE_BROWSER || undefined })
+  t.after(() => browser.close())
+  for (const [architecture, cpu] of [['arm', 'arm64'], ['x86', 'x86_64'], ['', null]]) {
+    const page = await browser.newPage({viewport: {width: 720, height: 1280}, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'})
+    await page.addInitScript(architecture => {
+      Object.defineProperty(navigator, 'userAgentData', {value: {
+        platform: 'macOS', mobile: false, getHighEntropyValues: async () => ({architecture, bitness: '64'})
+      }})
+    }, architecture)
+    await page.goto(url)
+    assert.equal(await page.isVisible('#copySite'), false)
+    assert.equal(await page.isVisible('#mac'), true)
+    if (cpu) {
+      assert.ok((await page.getAttribute('#mac', 'href')).endsWith('-' + cpu + '.dmg'))
+    } else {
+      await page.click('#mac')
+      assert.equal(await page.locator('#get [data-cpu]:visible').count(), 2)
+    }
+    await page.close()
+  }
+})
