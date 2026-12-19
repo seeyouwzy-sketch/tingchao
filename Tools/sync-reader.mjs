@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const read = file => readFileSync(new URL('../Web/' + file, import.meta.url), 'utf8')
 const output = process.argv[2] ? resolve(process.argv[2]) :
-  fileURLToPath(new URL('../../tide-site/dist/scene/', import.meta.url))
+  fileURLToPath(new URL('../Site/scene/', import.meta.url))
 const dest = file => join(output, file)
 const flow = read('flow.js')
 const css = read('app.css')

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>听潮 · 等待时，去看海。</title>
+<meta name="description" content="听潮是一款为 Codex 桌面端而作的 Mac 菜单栏应用。回复像歌词一样浮现在海面，任务完成，天色渐明。">
+<meta name="theme-color" content="#0c1b32">
+<meta property="og:title" content="听潮 · 等待时，去看海。">
+<meta property="og:description" content="为 Mac 上的 Codex 带来一片会呼吸的海。">
+<meta property="og:image" content="https://tingchao.ruby-spice-5955.chatgpt.site/scene/moon-wide.jpg">
+<link rel="icon" href="tide.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="scene/tide.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="scene/reader.css?v=4">
+<link rel="stylesheet" href="style.css?v=10">
+<script defer src="scene/coast.js?v=5"></script>
+<script defer src="scene/reader.js?v=3"></script>
+<script defer src="tide.js?v=7"></script>
+</head>
+<body data-page="home" data-theme="moon">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.8a1.1 1.1 0 0 1 1.68-.94L20 11.05a1.12 1.12 0 0 1 0 1.9L8.68 20.14A1.1 1.1 0 0 1 7 19.2z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></symbol>
+ <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9A9 9 0 1 1 4 16"/></symbol>
+ <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/></symbol>
+</svg>
+<div id="scene" aria-hidden="true"><div id="poster"></div><canvas id="water"></canvas><div id="veil"></div></div>
+<audio id="surf" src="scene/tide.m4a" preload="none" loop></audio>
+<div class="shell" id="site">
+ <header>
+  <div class="brand"><svg viewBox="0 0 48 38" aria-hidden="true"><path d="M14.5 16a9.5 9.5 0 0 1 19 0"/><path d="M2 23q10-8 22-1t22-1M5.5 30q8-6.5 18.5-.5T42.5 29"/></svg>听潮</div>
+  <nav aria-label="网站导航">
+   <button data-open="guide">使用指南</button>
+   <button data-open="help">常见问题</button>
+   <a href="https://github.com/seeyouwzy-sketch/tingchao" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看听潮源码（新窗口）">GitHub</a>
+  </nav>
+  <button id="sound" aria-label="播放海浪声" title="播放海浪声" aria-pressed="false"><svg aria-hidden="true"><use href="#speaker"/><path class="off" d="m16.5 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+  <button id="leave" class="icon" aria-label="退出预览" title="退出预览（Esc）" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </header>
+ <main class="intro">
+  <h1>等待时<span>，</span>去看海。</h1>
+  <p class="intro-lines"><span>给习惯留在 Codex 等结果的你。</span><button class="fit-link" data-open="fit" aria-haspopup="dialog">听潮适合我吗？</button><span>回复逐行浮现，任务完成时海面渐亮。</span></p>
+  <div class="actions">
+   <a class="primary" id="mac" href="#get" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="apple" aria-hidden="true"><path d="M17.1 1.25c.08 1.24-.42 2.53-1.2 3.43-.8.95-2.07 1.64-3.27 1.55-.17-1.24.42-2.51 1.14-3.32.81-.94 2.22-1.6 3.33-1.66ZM20.68 8.56c-.14.1-2.71 1.55-2.68 4.62.03 3.6 3.16 4.79 3.2 4.81-.03.08-.51 1.73-1.64 3.25-.94 1.31-1.92 2.6-3.46 2.63-1.5.04-1.99-.85-3.7-.85-1.74 0-2.28.83-3.67.88-1.48.05-2.59-1.41-3.55-2.72C3.24 18.5 1.73 13.67 3.7 10.3 4.67 8.61 6.42 7.52 8.3 7.48c1.45-.04 2.82.95 3.74.95.9 0 2.6-1.17 4.37-1.03.74.03 2.8.27 4.27 1.16Z" transform="translate(0 -1)"/></svg>下载 Mac 版</a>
+   <button id="demo"><span><svg aria-hidden="true"><use href="#play"/></svg></span>观看演示</button>
+  </div>
+  <small>macOS 14+ <b>·</b> <button data-open="first" aria-label="1.0.0 未公证，查看首次打开说明">1.0.0 未公证 ↗</button> <b>·</b> <button data-open="get">版本与校验</button></small>
+ </main>
+ <section class="story" hidden aria-label="听潮体验演示">
+   <div id="reader" aria-hidden="true" inert><div id="rail"></div></div>
+   <div class="copy" aria-hidden="true"><strong>已完成</strong></div>
+   <div class="spoken" role="status"></div>
+   <div class="transport">
+    <button class="icon" id="pauseDemo" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+    <label for="timeline">演示</label><input type="range" min="0" max="16" step="0.05" value="0" id="timeline" aria-label="演示进度">
+    <output for="timeline" aria-live="off">00 / 16</output>
+   </div>
+ </section>
+ <footer>
+  <div class="themes" role="group" aria-label="海景主题">
+   <button data-sky="moon" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2A9 9 0 0 1 9.8 3.4 9 9 0 1 0 20.6 14.2Z"/></svg>星月</button>
+   <button data-sky="galaxy" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="11.3" ry="4.7"/><path d="M7.5 10.8c1.8-2.8 10.2-2.5 9.5.9-.4 2-5.3 3.1-6.3 1.1-.5-1.1.9-2 2.2-1.2"/><path d="M3.8 18.2q4 1.8 10.6.7M9.6 5.1q6.6-1.1 10.6.7"/></g></svg>银河</button>
+  </div>
+  <button id="relax"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5M15.5 4H20v4.5M20 15.5V20h-4.5M4 15.5V20h4.5"/></svg>只看风景</button>
+  <button class="coffee" data-open="support" aria-haspopup="dialog" aria-controls="info">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v4.6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h1.7a3 3 0 0 1 0 6h-2M7 6c1.4-1.8-1.4-2.2 0-4m5 4c1.4-1.8-1.4-2.2 0-4"/></svg>
+   请作者喝杯咖啡
+  </button>
+ </footer>
+</div>
+<dialog id="info" aria-labelledby="panelTitle">
+ <div class="panel">
+  <div class="row"><h2 id="panelTitle"></h2><button class="icon" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <section data-pane="support" data-title="请作者喝杯咖啡" hidden>
+   <p>谢谢你的支持。欢迎进群反馈问题。</p>
+   <div class="support-codes">
+    <figure>
+     <figcaption>微信赞赏</figcaption>
+     <div class="qr"><img src="coffee.jpg" loading="lazy" width="828" height="1124" alt="作者的微信赞赏码"></div>
+     <a href="coffee.jpg" download="听潮-微信赞赏码.jpg" target="_blank" rel="noopener" class="save-code">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      保存赞赏码
+     </a>
+    </figure>
+    <figure>
+     <figcaption>飞书交流群</figcaption>
+     <div class="qr feishu"><img src="feishu.jpg" loading="lazy" width="1029" height="1164" alt="听潮交流群的飞书个人版入群码"></div>
+     <a href="feishu.jpg" download="听潮-飞书交流群.jpg" target="_blank" rel="noopener" class="save-code">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      保存群二维码
+     </a>
+    </figure>
+   </div>
+   <p class="group-help">如果飞书提示「仅限企业内部成员加入」，<br>也可以<a href="https://github.com/seeyouwzy-sketch/tingchao/issues" target="_blank" rel="noopener noreferrer">在 GitHub 反馈</a>。</p>
+  </section>
+  <section data-pane="get" id="get" data-title="选择 Mac 版本" hidden>
+   <p class="meta">1.0.0　·　DMG　·　macOS 14+　·　Codex 桌面端</p>
+   <p>不确定选哪个？打开苹果菜单里的「关于本机」，查看芯片或处理器名称。</p>
+   <div class="editions">
+    <a data-cpu="arm64" href="downloads/Tide-1.0.0-arm64.dmg" download><span>Apple 芯片<small>ARM64</small></span><span>22.2 MB<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span></a>
+    <a data-cpu="x86_64" href="downloads/Tide-1.0.0-x86_64.dmg" download><span>Intel 处理器<small>x86_64</small></span><span>22.3 MB<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span></a>
+   </div>
+   <p class="notice">两个版本都已使用 Developer ID 签名，尚未通过 Apple 公证。macOS 可能阻止打开。</p>
+   <div class="panel-links"><button data-open="first">首次打开说明</button><a href="downloads/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 校验值</a></div>
+  </section>
+  <section data-pane="first" data-title="首次打开听潮" hidden>
+   <p>听潮 1.0.0 已使用 Developer ID 签名，尚未通过 Apple 公证。</p>
+   <h3>首次打开时提示「Apple 无法检查」？</h3>
+   <p>以下步骤仅适用于这条提示。请确认下载来源可信，安装包未经修改。你可以核对<a href="downloads/SHA256SUMS.txt" target="_blank" rel="noopener">官网 SHA-256 校验值</a>。</p>
+   <ol>
+    <li>打开 DMG，把「听潮」拖到「应用程序」。从那里双击「听潮」，若出现上述提示，先关闭提示。</li>
+    <li>打开苹果菜单 →「系统设置」→「隐私与安全性」，向下滚动到「安全性」。</li>
+    <li>找到与「听潮」对应的提示，点「仍要打开」。按系统要求验证身份，再确认「打开」。</li>
+   </ol>
+   <p class="meta">如果没有这个按钮，请保留系统安全设置。你可以等待公证版，或查看<a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener">Apple 官方说明</a>。</p>
+   <div class="panel-links"><button data-open="guide">使用指南</button><button data-open="get">版本与校验</button></div>
+  </section>
+  <section data-pane="guide" data-title="使用指南" hidden>
+   <h3>安装与首次打开</h3><p>打开 DMG，把「听潮」拖入「应用程序」，再从那里双击打开。启动后，菜单栏会出现波形图标。</p>
+   <div class="panel-links"><button data-open="first">首次打开被 macOS 拦截？查看说明</button></div>
+   <h3>进入海景</h3><p>在 Mac 版 Codex 中打开本地对话，按 <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>回车</kbd> 或点波形图标。听潮只跟随当前对话。</p>
+   <p>右键点波形图标可切换主题，或打开「安静等待 30 秒后自动进入」。默认关闭。任务运行时，Codex 保持前台，连续 30 秒没有键鼠操作和新进度文字，海景就会出现。</p>
+   <h3>阅读与放空</h3><p>按左右方向键切换逐行与放空，滚动可回看。工作结束时，所有屏幕一起迎来晨光。移动鼠标即可回到 Codex，按 Esc 随时退出。</p>
+   <div class="panel-links"><button data-open="get">下载 Mac 版</button><button data-open="help">常见问题</button></div>
+  </section>
+  <section data-pane="fit" data-title="听潮适合我吗？" hidden>
+   <p>让 Codex 改代码、跑测试时，你也会留在对话里等下一条回复吗？</p>
+   <div class="fit-stories">
+    <p>也许你是<strong>独立开发者</strong>，习惯和 Codex 一轮轮地聊。测试还没跑完，下一句要问什么，你已经想好了。</p>
+    <p>也许你是<strong>产品经理或创业者</strong>，平时很少写代码。你正等着亲手点一下那个几分钟前还只画在纸上的按钮。</p>
+    <p>又或许，你也对自己说过<strong>「再看一眼就去倒水」</strong>。几分钟过去了，手里还握着那只空杯子。</p>
+   </div>
+   <p class="fit-close">这一次，看看海吧。<br>回复逐行浮现。等任务完成，天就亮了。</p>
+   <p class="meta">仅支持 Mac 版 Codex 本地对话。切换应用会取消本轮自动进入。回到 Codex 后，按 <span class="fit-keys"><kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>回车</kbd></span> 可手动进入。</p>
+   <div class="panel-links"><button data-open="guide">使用指南</button><button data-open="get">下载 Mac 版</button></div>
+  </section>
+  <section data-pane="help" data-title="常见问题" hidden>
+   <details open><summary>听潮能看到哪些对话？</summary><p>Mac 应用只在本机读取当前 Codex 对话的可见回复与任务状态，不上传对话。网页演示使用预设的编程示例，不连接你的 Codex。下载时仅在浏览器本地判断芯片类型。</p></details>
+   <details><summary>已经在听歌，会同时响起两首吗？</summary><p>进入时检测到其他音频，听潮会保持安静。macOS 14.2 及以上可授权「系统录音」，让地平线跟随可识别播放器的音乐变化。音频只在本机实时分析，不保存、不上传，无需麦克风权限。</p></details>
+   <details><summary>连接多块屏幕时会怎样？</summary><p>只有 Codex 所在的屏幕显示回复。其他扩展屏幕只呈现同一片海的另一侧，能看到灯塔和岸边的微光。</p></details>
+   <details><summary>为什么没有自动出现？</summary><p>在菜单栏右键打开自动进入，再发起新任务。网页、远程会话或无法识别的本地记录暂不支持。切换应用或对话会取消当轮自动进入。</p></details>
+   <details><summary>下载后提示无法打开？</summary><p>听潮 1.0.0 尚未通过 Apple 公证。若看到「Apple 无法检查」的提示，请参阅首次打开说明。</p><div class="panel-links"><button data-open="first">查看首次打开说明</button></div></details>
+   <details><summary>关于听潮与素材</summary><p>听潮是独立开发的 Mac 应用，与 OpenAI 无隶属关系。银河以 <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a> 摄影作品为底图，经缩放、投影、调色和动态渲染，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 使用。标题字体为 <a href="scene/OFL.txt" target="_blank" rel="noopener">Noto Serif SC</a>。网页潮声由听潮合成。</p></details>
+  </section>
+ </div>
+</dialog>
+<div class="toast" role="status"></div>
+</body></html>

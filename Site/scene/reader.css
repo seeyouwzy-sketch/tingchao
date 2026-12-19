@@ -1,0 +1,15 @@
+/* From Tide/Web via Tide/Tools/sync-reader.mjs */
+#rail {
+  display: flex; flex-direction: column; align-items: stretch; gap: 1.08em;
+  font-size: var(--size);
+  font-size: round(nearest, var(--size), 1px);
+}
+.verse {
+  opacity: 0;
+  flex: none; font-weight: 440; letter-spacing: .0625em; line-height: 1.65;
+  letter-spacing: round(nearest,.0625em,1px);
+  line-height: round(nearest,1.65em,1px);
+  color: #f6f7ff; overflow-wrap: anywhere; text-wrap: balance; line-break: strict;
+  text-shadow: 0 .04em .18em #020a21db, 0 .06em .54em #04153192;
+}
+.phrase { font-style: inherit; white-space: nowrap }

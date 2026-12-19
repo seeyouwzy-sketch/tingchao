@@ -12,12 +12,12 @@
 
 ## 下载与安装
 
-**0.9.10 体验版** · macOS 14.0 及以上 · 需要 Codex 桌面端
+**1.0.0** · macOS 14.0 及以上 · 需要 Codex 桌面端
 
 | 在「苹果菜单 → 关于本机」里看到 | 安装包 |
 | --- | --- |
-| 芯片为 Apple M 系列 | [下载 Apple 芯片版 · arm64](https://tingchao.space.mcode.cn/downloads/Tide-0.9.10-arm64.dmg) |
-| 处理器为 Intel | [下载 Intel 版 · x86_64](https://tingchao.space.mcode.cn/downloads/Tide-0.9.10-x86_64.dmg) |
+| 芯片为 Apple M 系列 | [下载 Apple 芯片版 · arm64](https://tingchao.space.mcode.cn/downloads/Tide-1.0.0-arm64.dmg) |
+| 处理器为 Intel | [下载 Intel 版 · x86_64](https://tingchao.space.mcode.cn/downloads/Tide-1.0.0-x86_64.dmg) |
 
 1. 打开 DMG，把「听潮」拖进「应用程序」，再从那里启动。菜单栏里会出现一个波形图标。
 2. 在 Codex 桌面端打开一个本地对话，发出任务。按 **Control + Option + 回车**，或点击菜单栏波形图标。
@@ -31,13 +31,13 @@
 在下载目录执行对应命令，与下方或[官网校验文件](https://tingchao.space.mcode.cn/downloads/SHA256SUMS.txt)中的同名条目比较。若结果不同，请勿安装。
 
 ```sh
-shasum -a 256 Tide-0.9.10-arm64.dmg
-shasum -a 256 Tide-0.9.10-x86_64.dmg
+shasum -a 256 Tide-1.0.0-arm64.dmg
+shasum -a 256 Tide-1.0.0-x86_64.dmg
 ```
 
 ```text
-3877a466e6dbb6e8015c07713ff822f57b519c2ea9ea7d6b67181074bca793eb  Tide-0.9.10-arm64.dmg
-92139a2380084338b6a460aee6e297f4e76b7d6f9e143fe2f7b91cef21eaf097  Tide-0.9.10-x86_64.dmg
+3cbd22be67ff5ebfd896f0bacc1154b84e01aa7e8965bd451b42e0f86456512d  Tide-1.0.0-arm64.dmg
+6d0e8ae3aeb606b864c1652430af95463c0a381bfe0d6237e97e9757be90919b  Tide-1.0.0-x86_64.dmg
 ```
 
 </details>
@@ -118,6 +118,7 @@ TIDE_ARCH=x86_64 ./build.zsh build/x86_64
 | --- | --- |
 | [Sources](Sources/) | AppKit 菜单栏、多屏窗口、SQLite 会话选择、Core Audio |
 | [Web](Web/) | 内嵌 WKWebView 使用的阅读器、动画和 WebGL 海景 |
+| [Site](Site/) | 官网源码、16 秒编程演示、星月与银河的切换 |
 | [Assets](Assets/) · [Tools](Tools/) | 本地素材、月面与环境音生成器、图标与 DMG 打包 |
 | [Tests](Tests/) | Swift 与 JavaScript 测试 |
 | [Vendor](Vendor/) · [Notices](Notices/) | 第三方模块与许可声明 |
@@ -131,6 +132,6 @@ TIDE_ARCH=x86_64 ./build.zsh build/x86_64
 - [Barbeat](https://github.com/IchiroA/Barbeat/tree/v2.4/Sources/MenuBarEQ) 的采样缓冲、频谱和节拍分析模块，见 [MIT 声明](Notices/Barbeat.txt)。
 - [VibeAudio](https://github.com/kiril6/vibeaudio) 的 Piano Session，见[许可声明](Notices/VibeAudio.txt)。
 - [Lucide](https://lucide.dev/) 与 Feather 衍生图标，见[图标许可](Notices/Lucide.txt)。
-- 银河底图 [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) © ESO/S. Brunier，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原始 JPEG 保持不变，海景与上方银河截图包含球面投影、调色、星点调整和水面反射。详见[影像说明](Notices/Galaxy.txt)。
+- 银河底图 [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) © ESO/S. Brunier，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Mac 版保留原始 JPEG，官网使用缩放压缩的副本。海景与上方银河截图包含球面投影、调色、星点调整和水面反射。详见[影像说明](Notices/Galaxy.txt)。
 
 听潮是独立项目，与 OpenAI 无隶属关系。

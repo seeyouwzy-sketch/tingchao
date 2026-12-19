@@ -39,16 +39,25 @@ struct DesktopSelection {
     let root:URL
     init(root:URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")){self.root=root}
     func current() throws -> SelectedChat? {
+        // Codex stores desktop-last-route-v1 as either a JSON string or an object with a route field.
         let sql="""
-        SELECT json_extract(r.value,'$.route'), a.value
+        SELECT CASE
+            WHEN NOT json_valid(r.value) THEN NULL
+            WHEN json_type(r.value)='text' THEN json_extract(r.value,'$')
+            ELSE json_extract(r.value,'$.route')
+        END, a.value
         FROM settings o JOIN settings r ON r.scope='electron-owner-atoms:'||json_extract(o.value,'$')
         LEFT JOIN settings a ON a.scope=r.scope AND a.key='thread-user-activity-times-v1'
         WHERE o.scope='global' AND o.key='electron-renderer-content-owner' AND r.key='desktop-last-route-v1'
         """
         guard let cols=try row(root.appendingPathComponent(".codex-global-state.sqlite"),sql) else{return nil}
-        let route=cols[0].prefix{ $0 != "?" && $0 != "#" }.split(separator:"/")
-        guard route.count==2,route[0]=="local",cols[0].hasPrefix("/local/"),
-              let uuid=UUID(uuidString:String(route[1])) else {return nil}
+        guard cols[0].hasPrefix("/local/"), let route=URLComponents(string:cols[0]),
+              let uuid=UUID(uuidString:String(route.percentEncodedPath.dropFirst("/local/".count))) else {return nil}
+        // Remote hosts can use the same /local/ path as this Mac.
+        let query=route.queryItems ?? []
+        let hosts=query.filter { $0.name=="hostId" }
+        guard hosts.isEmpty || (hosts.count==1 && hosts[0].value=="local"),
+              !query.contains(where:{ $0.name=="threadAccess" || ($0.name=="temporary-chat" && $0.value=="true") }) else {return nil}
         let id=uuid.uuidString.lowercased()
         let times=(try? JSONSerialization.jsonObject(with:Data(cols[1].utf8))) as? [String:Any]
         let stamp=(times?["[\"local\",\"\(id)\"]"] as? NSNumber)?.int64Value ?? 0
@@ -59,7 +68,11 @@ struct DesktopSelection {
         guard let data=try row(root.appendingPathComponent("state_5.sqlite"),sql,selected.id) else{return nil}
         let file=URL(fileURLWithPath:data[0]).resolvingSymlinksInPath().standardizedFileURL
         let directory=root.appendingPathComponent("sessions").resolvingSymlinksInPath().standardizedFileURL
-        guard file.path.hasPrefix(directory.path+"/"), file.lastPathComponent.hasSuffix(selected.id+".jsonl"),
+        // Some rollouts append a second UUID. Only the first identifies the conversation.
+        let parts=file.deletingPathExtension().lastPathComponent.split(separator:"_",omittingEmptySubsequences:false)
+        guard file.path.hasPrefix(directory.path+"/"), file.pathExtension=="jsonl",
+              parts.count==1 || (parts.count==2 && UUID(uuidString:String(parts[1])) != nil),
+              parts[0]==selected.id || parts[0].hasSuffix("-"+selected.id),
               FileManager.default.isReadableFile(atPath:file.path) else{return nil}
         return LocalChat(id:selected.id,url:file)
     }

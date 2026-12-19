@@ -46,7 +46,7 @@ swiftc Vendor/Barbeat/*.swift Sources/MusicAnalysis.swift Sources/MusicTap.swift
 
 ## 同步网页演示
 
-官网独立维护。若要复用滚动和字体样式，执行 `node Tools/sync-reader.mjs build/scene`，会生成 `reader.js` 和 `reader.css`。省略路径时使用维护者的相邻官网目录 `../tide-site/dist/scene/`。这一步与应用的构建和运行无关。
+[官网源码和预览说明](../Site/)与 App 在同一仓库。执行 `node Tools/sync-reader.mjs Site/scene`，会从 App 生成 `reader.js` 和 `reader.css`。这一步与应用的构建和运行无关。
 
 ## 制作官网下载的 DMG
 

@@ -20,17 +20,46 @@ import SQLite3
             INSERT INTO settings VALUES('electron-owner-atoms:owner','thread-user-activity-times-v1','{"[\\"local\\",\\"\(id)\\"]":2000,"[\\"local\\",\\"\(other)\\"]":3500}');
         """)
         let reader=DesktopSelection(root:dir)
+        func select(_ value:String) throws -> SelectedChat? {
+            run("UPDATE settings SET value='\(value)' WHERE scope='electron-owner-atoms:owner' AND key='desktop-last-route-v1'")
+            return try reader.current()
+        }
         let a=try reader.current()
         precondition(a==SelectedChat(id:id,activity:2000))
-        run("UPDATE settings SET value='{\"route\":\"/local/\(other)\"}' WHERE scope='electron-owner-atoms:owner' AND key='desktop-last-route-v1'")
-        let b=try reader.current()
+        let stringRoute=try select("\"/local/\(id)\"")
+        precondition(stringRoute==a)
+        let suffixed=try select("\"/local/\(id)?view=chat#latest\"")
+        precondition(suffixed==a)
+        let withRow=try select(#"{"route":"/local/\#(id)?hostId=local","row":{"sidebarArea":"home"}}"#)
+        precondition(withRow==a)
+        for suffix in ["?hostId=ssh", "?hostId=local&hostId=other","?host%49d=remote","?temporary-chat=true","?threadAccess=x","/extra"] {
+            let candidate=try select("\"/local/\(id)\(suffix)\"")
+            precondition(candidate==nil)
+        }
+        let b=try select("{\"route\":\"/local/\(other)\"}")
         precondition(b==SelectedChat(id:other,activity:3500))
-        run("UPDATE settings SET value='{\"route\":\"/new\"}' WHERE key='desktop-last-route-v1'")
-        let nilPage=try reader.current()
-        precondition(nilPage==nil)
+        // Invalid or non-local routes must not fall back to another owner's local chat.
+        for value in ["{\"route\":\"/new\"}", "\"/new\"", "\"/remote/\(id)\"", "\"/local/not-a-uuid\"",
+                      "\"/local/\(id)/extra\"", "{\"route\":null}", "{}", "null", "[]", "{"] {
+            let page=try select(value)
+            precondition(page==nil)
+        }
+        let folder=dir.appendingPathComponent("sessions")
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+        run("ATTACH DATABASE '\(dir.appendingPathComponent("state_5.sqlite").path)' AS state")
+        run("CREATE TABLE state.threads(id TEXT,archived INTEGER,rollout_path TEXT)")
+        for (name,valid) in [("rollout-\(id)",true),("rollout-\(id)_\(other)",true),
+                             ("rollout-\(other)_\(id)",false),("rollout-\(id)_bad",false),("rollout-\(other)",false)] {
+            let file=folder.appendingPathComponent(name+".jsonl")
+            try Data().write(to:file)
+            run("DELETE FROM state.threads; INSERT INTO state.threads VALUES('\(id)',0,'\(file.path)')")
+            let found=try reader.resolve(a!)
+            precondition((found != nil)==valid)
+        }
         func at(_ s:Double)->Date{Date(timeIntervalSince1970:s)}
         var gate=AutoEntry(now:at(1))
-        gate.observe(a,allow:true,now:at(2))
+        gate.observe(stringRoute,allow:true,now:at(2))
+        gate.observe(a,allow:true,now:at(3)) // same chat, different encoding, same timer
         var task=TaskActivity()
         task.observe(Update("start"),at:2)
         precondition(!gate.ready(task,idle:40,now:at(31.99)))
@@ -60,6 +89,6 @@ import SQLite3
         precondition(gate.pending==nil)
         gate.observe(SelectedChat(id:id,activity:210000),allow:true,now:at(218))
         precondition(gate.pending==nil)
-        print("OK: route, single 30s timer, no tool heuristic, user input and text reset, stop, cancellation")
+        print("OK: object and string routes, single 30s timer, no tool heuristic, user input and text reset, stop, cancellation")
     }
 }
