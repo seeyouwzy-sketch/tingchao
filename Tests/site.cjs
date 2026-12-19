@@ -46,3 +46,26 @@ test('website themes and demo', { timeout: 45000 }, async t => {
     await page.close()
   }
 })
+
+test('intro text and fit link stay centered in portrait', async t => {
+  const browser = await chromium.launch({ channel: process.env.TIDE_BROWSER || undefined })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto(url)
+  for (const [width, height] of [[1440, 2409], [768, 1024], [720, 720], [451, 800], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height })
+    const rows = await page.locator('.intro-lines').evaluate(async intro => {
+      await document.fonts.ready
+      return Array.from(intro.children, el => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const { left, right } = range.getBoundingClientRect()
+        return [left, right]
+      })
+    })
+    const lines = width > 450 ? [[rows[0][0], rows[1][1]], rows[2]] : rows
+    for (const [left, right] of lines) {
+      assert.ok(Math.abs((left + right - width) / 2) < 2, JSON.stringify({ width, left, right }))
+    }
+  }
+})

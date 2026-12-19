@@ -134,6 +134,7 @@ body:not([data-page=home]) .brand{opacity:0}
  nav{gap:20px;font-size:.875rem}
  #sound{width:36px;min-height:36px;margin-left:21px}
  .intro{left:0;width:100%;text-align:center;top:46%}
+ .intro-lines{width:fit-content;margin-inline:auto}
  h1{font-size:clamp(2rem,9.38vw,4.25rem);margin-left:.48em}
  .intro p{font-size:clamp(1rem,2.45vw,1.3rem);margin-top:17px;letter-spacing:.028em;line-height:1.82}
  .actions{justify-content:center;gap:24px;margin-top:30px}
